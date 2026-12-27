@@ -24,3 +24,13 @@ export const getBranches = (franchiseId) => request(`/franchises/${franchiseId}/
 
 export const createBranch = (franchiseId, name) =>
   request(`/franchises/${franchiseId}/branches`, { method: 'POST', body: JSON.stringify({ name }) })
+
+
+
+export const getProducts = (branchId) => request(`/branches/${branchId}/products`)
+
+export const createProduct = (branchId, name, stock) =>
+  request(`/branches/${branchId}/products`, { method: 'POST', body: JSON.stringify({ name, stock }) })
+
+export const updateStock = (productId, stock) =>
+  request(`/products/${productId}/stock`, { method: 'PATCH', body: JSON.stringify({ stock }) })

@@ -7,7 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<FranchiseService>();
 builder.Services.AddScoped<BranchService>();
+builder.Services.AddScoped<ProductService>();
 builder.Services.AddProblemDetails();
+
 // 1. Registro de servicios
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

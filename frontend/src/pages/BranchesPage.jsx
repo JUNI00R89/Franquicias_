@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { createBranch, getBranches } from '../api/client'
+import SearchInput from '../components/SearchInput'
+import { filterByName } from '../utils/filterByName'
 
 export default function BranchesPage() {
   const { franchiseId } = useParams()
@@ -9,6 +11,10 @@ export default function BranchesPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
+
+  const visibleBranches = filterByName(branches, search)
 
   useEffect(() => {
     getBranches(franchiseId)
@@ -21,9 +27,11 @@ export default function BranchesPage() {
     event.preventDefault()
     setSaving(true)
     setError('')
+    setMessage('')
 
     try {
       await createBranch(franchiseId, name)
+      setMessage('Branch created.')
       setName('')
       setBranches(await getBranches(franchiseId))
     } catch (err) {
@@ -35,7 +43,7 @@ export default function BranchesPage() {
 
   return (
     <main>
-      <Link to="/">← Back to franchises</Link>
+      <Link className="back" to="/">← Back to franchises</Link>
       <h1>Branches</h1>
 
       <form onSubmit={handleSubmit}>
@@ -50,11 +58,15 @@ export default function BranchesPage() {
       </form>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {loading && <p>Loading...</p>}
-      {!loading && !error && branches.length === 0 && <p>No branches yet.</p>}
+      {message && <p className="success" role="status">{message}</p>}
+      {loading && <p className="hint">Loading...</p>}
+      {!loading && !error && branches.length === 0 && <p className="hint">No branches yet.</p>}
+
+      {branches.length > 0 && <SearchInput label="Search branches" value={search} onChange={setSearch} />}
+      {branches.length > 0 && visibleBranches.length === 0 && <p className="hint">No results for "{search}".</p>}
 
       <ul>
-        {branches.map((branch) => (
+        {visibleBranches.map((branch) => (
           <li key={branch.id}>
             <span>{branch.name}</span>
             <Link to={`/franchises/${franchiseId}/branches/${branch.id}/products`}>View products</Link>
