@@ -1,0 +1,50 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test backend/FranchiseApi.Tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: cp .env.example .env
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Create and list a franchise through the frontend
+        run: |
+          curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000/api/franchises
+          curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"name":"Docker test"}' http://localhost:3000/api/franchises
+          curl --fail --silent --show-error http://localhost:3000/api/franchises | grep "Docker test"
+      - name: Check a React route and Swagger
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/franchises/1/branches | grep "Franchise Manager"
+          curl --fail --silent --show-error --output /dev/null http://localhost:5132/swagger/index.html
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
