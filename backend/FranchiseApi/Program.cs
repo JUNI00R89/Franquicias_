@@ -19,6 +19,14 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// En Docker, crea la base de datos y aplica las migraciones al arrancar
+if (app.Configuration.GetValue<bool>("ApplyMigrations"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
 app.UseExceptionHandler(); // errores 500 en JSON, sin stack trace
 // 2. Cómo se procesa cada petición
 if (app.Environment.IsDevelopment())
