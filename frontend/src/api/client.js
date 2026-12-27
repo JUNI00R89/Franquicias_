@@ -19,3 +19,8 @@ export const getFranchises = () => request('/franchises')
 
 export const createFranchise = (name) =>
   request('/franchises', { method: 'POST', body: JSON.stringify({ name }) })
+
+export const getBranches = (franchiseId) => request(`/franchises/${franchiseId}/branches`)
+
+export const createBranch = (franchiseId, name) =>
+  request(`/franchises/${franchiseId}/branches`, { method: 'POST', body: JSON.stringify({ name }) })
