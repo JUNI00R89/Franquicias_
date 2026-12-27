@@ -45,7 +45,10 @@ export default function BranchesPage() {
   return (
     <main>
       <Link className="back" to="/">← Back to franchises</Link>
-      <h1>Branches</h1>
+      <div className="title-row">
+        <h1>Branches</h1>
+        <Link className="button-link" to={`/franchises/${franchiseId}/report`}>View stock report</Link>
+      </div>
 
       <form onSubmit={handleSubmit}>
         <input
