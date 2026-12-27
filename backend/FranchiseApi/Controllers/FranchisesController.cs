@@ -27,4 +27,15 @@ public class FranchisesController : ControllerBase
         var created = await _service.CreateAsync(dto);
         return StatusCode(StatusCodes.Status201Created, created);
     }
-}   
+
+    [HttpGet("{franchiseId:int}/report")]
+    public async Task<ActionResult<FranchiseReportDto>> GetReport(int franchiseId)
+    {
+        var report = await _service.GetReportAsync(franchiseId);
+
+        if (report is null)
+            return Problem(statusCode: 404, title: "Franchise not found.");
+
+        return Ok(report);
+    }
+}
