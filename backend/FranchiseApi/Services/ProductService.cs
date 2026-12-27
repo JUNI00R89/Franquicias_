@@ -64,6 +64,18 @@ public class ProductService
         return ToDto(product);
     }
 
+    // Devuelve false si el producto no existe
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var product = await _db.Products.FindAsync(id);
+        if (product is null) return false;
+
+        _db.Products.Remove(product);    // lo marca para borrar
+        await _db.SaveChangesAsync();    // aquí se ejecuta el DELETE
+
+        return true;
+    }
+
     // Convierte la entidad en DTO, para no repetir código
     private static ProductDto ToDto(Product product) => new()
     {

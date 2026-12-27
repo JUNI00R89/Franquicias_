@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { createBranch, getBranches } from '../api/client'
 import SearchInput from '../components/SearchInput'
+import StoreCard from '../components/StoreCard'
 import { filterByName } from '../utils/filterByName'
 
 export default function BranchesPage() {
@@ -44,7 +45,10 @@ export default function BranchesPage() {
   return (
     <main>
       <Link className="back" to="/">← Back to franchises</Link>
-      <h1>Branches</h1>
+      <div className="title-row">
+        <h1>Branches</h1>
+        <Link className="button-link" to={`/franchises/${franchiseId}/report`}>View stock report</Link>
+      </div>
 
       <form onSubmit={handleSubmit}>
         <input
@@ -65,12 +69,14 @@ export default function BranchesPage() {
       {branches.length > 0 && <SearchInput label="Search branches" value={search} onChange={setSearch} />}
       {branches.length > 0 && visibleBranches.length === 0 && <p className="hint">No results for "{search}".</p>}
 
-      <ul>
+      <ul className="store-grid">
         {visibleBranches.map((branch) => (
-          <li key={branch.id}>
-            <span>{branch.name}</span>
-            <Link to={`/franchises/${franchiseId}/branches/${branch.id}/products`}>View products</Link>
-          </li>
+          <StoreCard
+            key={branch.id}
+            name={branch.name}
+            action="View products"
+            to={`/franchises/${franchiseId}/branches/${branch.id}/products`}
+          />
         ))}
       </ul>
     </main>

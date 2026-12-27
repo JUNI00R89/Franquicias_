@@ -25,7 +25,7 @@ export const getBranches = (franchiseId) => request(`/franchises/${franchiseId}/
 export const createBranch = (franchiseId, name) =>
   request(`/franchises/${franchiseId}/branches`, { method: 'POST', body: JSON.stringify({ name }) })
 
-
+export const getReport = (franchiseId) => request(`/franchises/${franchiseId}/report`)
 
 export const getProducts = (branchId) => request(`/branches/${branchId}/products`)
 
@@ -34,3 +34,5 @@ export const createProduct = (branchId, name, stock) =>
 
 export const updateStock = (productId, stock) =>
   request(`/products/${productId}/stock`, { method: 'PATCH', body: JSON.stringify({ stock }) })
+
+export const deleteProduct = (productId) => request(`/products/${productId}`, { method: 'DELETE' })

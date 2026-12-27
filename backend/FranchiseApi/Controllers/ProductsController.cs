@@ -47,4 +47,15 @@ public class ProductsController : ControllerBase
 
         return Ok(updated);
     }
+
+    [HttpDelete("products/{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _service.DeleteAsync(id);
+
+        if (!deleted)
+            return Problem(statusCode: 404, title: "Product not found.");
+
+        return NoContent();   // 204: borrado, sin nada que devolver
+    }
 }
