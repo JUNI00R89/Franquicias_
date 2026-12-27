@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { createFranchise, getFranchises } from '../api/client'
 import SearchInput from '../components/SearchInput'
+import StoreCard from '../components/StoreCard'
 import { filterByName } from '../utils/filterByName'
 
 export default function FranchisesPage() {
@@ -64,12 +64,14 @@ export default function FranchisesPage() {
       {franchises.length > 0 && <SearchInput label="Search franchises" value={search} onChange={setSearch} />}
       {franchises.length > 0 && visibleFranchises.length === 0 && <p className="hint">No results for "{search}".</p>}
 
-      <ul>
+      <ul className="store-grid">
         {visibleFranchises.map((franchise) => (
-          <li key={franchise.id}>
-            <span>{franchise.name}</span>
-            <Link to={`/franchises/${franchise.id}/branches`}>View branches</Link>
-          </li>
+          <StoreCard
+            key={franchise.id}
+            name={franchise.name}
+            action="View branches"
+            to={`/franchises/${franchise.id}/branches`}
+          />
         ))}
       </ul>
     </main>
