@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { createFranchise, getFranchises } from '../api/client'
+import SearchInput from '../components/SearchInput'
+import { filterByName } from '../utils/filterByName'
 
 export default function FranchisesPage() {
   const [franchises, setFranchises] = useState([])
@@ -8,6 +10,10 @@ export default function FranchisesPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
+
+  const visibleFranchises = filterByName(franchises, search)
 
   // Carga la lista al abrir la pantalla
   useEffect(() => {
@@ -21,9 +27,11 @@ export default function FranchisesPage() {
     event.preventDefault() // evita que se recargue la página
     setSaving(true)
     setError('')
+    setMessage('')
 
     try {
       await createFranchise(name)
+      setMessage('Franchise created.')
       setName('')
       setFranchises(await getFranchises())
     } catch (err) {
@@ -49,11 +57,15 @@ export default function FranchisesPage() {
       </form>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {loading && <p>Loading...</p>}
-      {!loading && !error && franchises.length === 0 && <p>No franchises yet.</p>}
+      {message && <p className="success" role="status">{message}</p>}
+      {loading && <p className="hint">Loading...</p>}
+      {!loading && !error && franchises.length === 0 && <p className="hint">No franchises yet.</p>}
+
+      {franchises.length > 0 && <SearchInput label="Search franchises" value={search} onChange={setSearch} />}
+      {franchises.length > 0 && visibleFranchises.length === 0 && <p className="hint">No results for "{search}".</p>}
 
       <ul>
-        {franchises.map((franchise) => (
+        {visibleFranchises.map((franchise) => (
           <li key={franchise.id}>
             <span>{franchise.name}</span>
             <Link to={`/franchises/${franchise.id}/branches`}>View branches</Link>

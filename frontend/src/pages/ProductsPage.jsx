@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { createProduct, getProducts, updateStock } from '../api/client'
 import StockForm from '../components/StockForm'
+import SearchInput from '../components/SearchInput'
+import StockBadge from '../components/StockBadge'
+import StockSummary from '../components/StockSummary'
+import { filterByName } from '../utils/filterByName'
 
 export default function ProductsPage() {
   const { franchiseId, branchId } = useParams()
@@ -11,6 +15,10 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
+
+  const visibleProducts = filterByName(products, search)
 
   useEffect(() => {
     getProducts(branchId)
@@ -23,9 +31,11 @@ export default function ProductsPage() {
     event.preventDefault()
     setSaving(true)
     setError('')
+    setMessage('')
 
     try {
       await createProduct(branchId, name, Number(stock))
+      setMessage('Product created.')
       setName('')
       setStock('0')
       setProducts(await getProducts(branchId))
@@ -38,11 +48,13 @@ export default function ProductsPage() {
 
   async function handleStockSave(productId, newStock) {
     setError('')
+    setMessage('')
 
     try {
       const updated = await updateStock(productId, newStock)
       // Reemplaza solo el producto que cambió
       setProducts((current) => current.map((p) => (p.id === updated.id ? updated : p)))
+      setMessage(`Stock of ${updated.name} updated to ${updated.stock}.`)
     } catch (err) {
       setError(err.message)
     }
@@ -50,7 +62,7 @@ export default function ProductsPage() {
 
   return (
     <main>
-      <Link to={`/franchises/${franchiseId}/branches`}>← Back to branches</Link>
+      <Link className="back" to={`/franchises/${franchiseId}/branches`}>← Back to branches</Link>
       <h1>Products</h1>
 
       <form onSubmit={handleSubmit}>
@@ -74,13 +86,21 @@ export default function ProductsPage() {
       </form>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {loading && <p>Loading...</p>}
-      {!loading && !error && products.length === 0 && <p>No products yet.</p>}
+      {message && <p className="success" role="status">{message}</p>}
+      {loading && <p className="hint">Loading...</p>}
+      {!loading && !error && products.length === 0 && <p className="hint">No products yet.</p>}
+
+      {products.length > 0 && <StockSummary products={products} />}
+      {products.length > 0 && <SearchInput label="Search products" value={search} onChange={setSearch} />}
+      {products.length > 0 && visibleProducts.length === 0 && <p className="hint">No results for "{search}".</p>}
 
       <ul>
-        {products.map((product) => (
+        {visibleProducts.map((product) => (
           <li key={product.id}>
-            <span>{product.name} (stock: {product.stock})</span>
+            <div className="product-info">
+              <span>{product.name}</span>
+              <StockBadge stock={product.stock} />
+            </div>
             <StockForm product={product} onSave={handleStockSave} />
           </li>
         ))}
