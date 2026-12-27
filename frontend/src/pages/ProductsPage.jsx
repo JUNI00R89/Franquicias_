@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { createProduct, getProducts, updateStock } from '../api/client'
+import { createProduct, deleteProduct, getProducts, updateStock } from '../api/client'
 import StockForm from '../components/StockForm'
 import SearchInput from '../components/SearchInput'
 import StockBadge from '../components/StockBadge'
@@ -60,6 +60,22 @@ export default function ProductsPage() {
     }
   }
 
+  async function handleDelete(product) {
+    // Pide confirmación porque no se puede deshacer
+    if (!window.confirm(`Delete ${product.name}? This cannot be undone.`)) return
+
+    setError('')
+    setMessage('')
+
+    try {
+      await deleteProduct(product.id)
+      setProducts((current) => current.filter((p) => p.id !== product.id))
+      setMessage(`${product.name} deleted.`)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <main>
       <Link className="back" to={`/franchises/${franchiseId}/branches`}>← Back to branches</Link>
@@ -94,14 +110,24 @@ export default function ProductsPage() {
       {products.length > 0 && <SearchInput label="Search products" value={search} onChange={setSearch} />}
       {products.length > 0 && visibleProducts.length === 0 && <p className="hint">No results for "{search}".</p>}
 
-      <ul>
+      <ul className="product-list">
         {visibleProducts.map((product) => (
           <li key={product.id}>
             <div className="product-info">
               <span>{product.name}</span>
               <StockBadge stock={product.stock} />
             </div>
-            <StockForm product={product} onSave={handleStockSave} />
+            <div className="product-actions">
+              <StockForm product={product} onSave={handleStockSave} />
+              <button
+                type="button"
+                className="delete"
+                aria-label={`Delete ${product.name}`}
+                onClick={() => handleDelete(product)}
+              >
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>
