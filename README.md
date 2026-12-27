@@ -11,6 +11,8 @@ Fullstack application to manage franchises, their branches, and the products and
 - Create and list the branches of a franchise.
 - Create and list the products of a branch.
 - Update the stock of a product.
+- Delete a product.
+- View a stock report for each franchise, broken down by branch.
 - Search by name on every page.
 - View a stock summary for each branch: products, total units and products to restock.
 
@@ -97,11 +99,13 @@ dotnet ef database update
 |---|---|---|---|
 | GET | `/api/franchises` | List franchises | 200 |
 | POST | `/api/franchises` | Create a franchise | 201, 400 |
+| GET | `/api/franchises/{franchiseId}/report` | Get the stock report of a franchise | 200, 404 |
 | GET | `/api/franchises/{franchiseId}/branches` | List the branches of a franchise | 200, 404 |
 | POST | `/api/franchises/{franchiseId}/branches` | Create a branch | 201, 400, 404 |
 | GET | `/api/branches/{branchId}/products` | List the products of a branch | 200, 404 |
 | POST | `/api/branches/{branchId}/products` | Create a product | 201, 400, 404 |
 | PATCH | `/api/products/{id}/stock` | Update the stock of a product | 200, 400, 404 |
+| DELETE | `/api/products/{id}` | Delete a product | 204, 404 |
 
 **Validation:** names are required and limited to 100 characters. Stock cannot be negative.
 
@@ -120,7 +124,7 @@ backend/FranchiseApi/
 
 frontend/src/
   api/           HTTP client with centralized error handling
-  pages/         Franchises, branches and products pages
+  pages/         Franchises, branches, products and stock report pages
   components/    Reusable components
   utils/         Helpers for search and stock status
 ```
