@@ -12,6 +12,6 @@ public class CreateBranchDto
 public class BranchDto
 {
     public int Id { get; set; }
-    public int FranchiseId { get; set; }   // nuevo: a qué franquicia pertenece
+    public int FranchiseId { get; set; }   // a qué franquicia pertenece
     public string Name { get; set; } = string.Empty;
 }
