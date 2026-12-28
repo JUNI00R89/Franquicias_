@@ -1,0 +1,39 @@
+# Fixed name: the folder name (Franquicias_) would create invalid image names
+name: franchise-manager
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build: ./backend/FranchiseApi
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ApplyMigrations: "true"
+      ConnectionStrings__DefaultConnection: Server=db;Database=FranchiseDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+    ports:
+      - "5132:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:

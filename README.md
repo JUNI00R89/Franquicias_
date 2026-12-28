@@ -76,6 +76,30 @@ The application is available at `http://localhost:5173`.
 
 During development, Vite forwards `/api` requests to `http://localhost:5132`. If you change the backend port, update it in `frontend/vite.config.js` as well.
 
+## Running with Docker
+
+As an alternative to the steps above, Docker Compose starts the database, the API and the frontend together. It only requires [Docker](https://www.docker.com/) with Compose.
+
+Copy the example settings and choose your own password in `.env`:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+- Application: `http://localhost:3000`
+- Swagger: `http://localhost:5132/swagger`
+
+The API applies the migrations when it starts, because `docker-compose.yml` sets `ApplyMigrations` to `true`. Data is kept in a volume; `docker compose down -v` stops everything and deletes it.
+
+## Tests
+
+The unit tests cover the services and use an in-memory SQLite database, so they do not need SQL Server. From the root of the repository:
+
+```bash
+dotnet test backend/FranchiseApi.Tests
+```
+
 ## Migrations
 
 Run these commands from `backend/FranchiseApi`.
@@ -121,6 +145,9 @@ backend/FranchiseApi/
   Entities/      Data model: Franchise, Branch and Product
   Data/          AppDbContext, the EF Core configuration
   Migrations/    Database change history
+
+backend/FranchiseApi.Tests/
+                 Unit tests for the services
 
 frontend/src/
   api/           HTTP client with centralized error handling
