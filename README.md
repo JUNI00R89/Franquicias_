@@ -16,6 +16,24 @@ Fullstack application to manage franchises, their branches, and the products and
 - Search by name on every page.
 - View a stock summary for each branch: products, total units and products to restock.
 
+## Screenshots
+
+**Franchises**
+
+![Franchises page with a form, a search box and one card per franchise](docs/images/franchises.png)
+
+**Branches**
+
+![Branches page with one card per branch and a link to the stock report](docs/images/branches.png)
+
+**Products and stock**
+
+![Products page with the stock summary and the status of each product](docs/images/products.png)
+
+**Stock report**
+
+![Stock report with products, items to restock and total units per branch](docs/images/report.png)
+
 ## Prerequisites
 
 | Tool | Version |
