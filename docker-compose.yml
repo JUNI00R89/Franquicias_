@@ -1,3 +1,6 @@
+# Fixed name: the folder name (Franquicias_) would create invalid image names
+name: franchise-manager
+
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
